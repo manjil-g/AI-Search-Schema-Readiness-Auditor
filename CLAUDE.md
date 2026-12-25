@@ -28,7 +28,7 @@ Keep extraction, page classification and readiness scoring separate as the proje
 
 - Repository — [manjil-g/AI-Search-Schema-Readiness-Auditor](https://github.com/manjil-g/AI-Search-Schema-Readiness-Auditor)
 - SSH origin — `git@github.com:manjil-g/AI-Search-Schema-Readiness-Auditor.git`
-- Tracking — [GitHub Project 1](https://github.com/users/manjil-g/projects/1) owned by `manjil-g`. The default branch is `main`.
+- Tracking — [GitHub Project 1](https://github.com/users/manjil-g/projects/1) owned by `manjil-g`. The default branch is `staging`, which takes all feature work. `main` is production and only takes release PRs from `staging`.
 
 Use local Git for commits and SSH pushes, and GitHub CLI (`gh`) for issues, projects and pull requests. From the repository root, verify the target before the first write in a session.
 
@@ -53,7 +53,7 @@ Check that the active GitHub account is `manjil-g` and both remotes target this 
 
 ## Branches, tests and authorship
 
-- Start from the current remote default branch. Check for existing work and reuse its branch when appropriate. For a new AUD-001 branch with a clean worktree, use `git fetch origin` then `git switch -c feat/aud-001-html-evidence origin/main`.
+- Start from the current remote default branch. Check for existing work and reuse its branch when appropriate. For a new AUD-001 branch with a clean worktree, use `git fetch origin` then `git switch -c feat/aud-001-html-evidence origin/staging`.
 - Preserve unrelated changes. Stage explicit paths, inspect `git diff --cached` and run `git diff --cached --check`. Never commit secrets, local environment files or private fixtures.
 - Read the actual project configuration before choosing commands. Once pytest is installed and tests exist, run `python -m pytest -q` in the project environment. Report failures or missing tooling honestly. For docs-only changes, check Markdown, links and the staged diff.
 - For Manjil's commits, check `git var GIT_AUTHOR_IDENT` locally. The primary author should be Manjil Ghale with his verified GitHub email or his GitHub-provided noreply address. If the identity differs, flag it. Never guess an email, override another contributor's authorship or change global Git settings.
@@ -67,8 +67,8 @@ Verify the author and trailer locally with `git log -1 --format='%an%n%B'` befor
 
 ## Opening a pull request
 
-1. When I ask to publish, review the branch diff against `origin/main`, run relevant checks and summarise what changed. Keep the branch focused. Never force-push, merge or push directly to `main` unless specifically requested.
+1. When I ask to publish, review the branch diff against `origin/staging`, run relevant checks and summarise what changed. Keep the branch focused. Never force-push, merge or push directly to `staging` or `main` unless specifically requested.
 2. Set `branch=$(git branch --show-current)`. Check for an existing PR with `gh pr list --state open --head "$branch" --json number,url`. Push the reviewed feature branch with `git push --set-upstream origin "$branch"`. Reuse an existing PR when present.
 3. Prepare a short Markdown body covering motivation, changes, trade-offs, test results and limitations. For supporting work use `Refs #1`. Use `Closes #1` only for the PR that completes AUD-001. Substitute the real issue number for later tickets. Include `Assisted by Claude Code.` once for Claude-assisted PRs.
-4. For a new PR, set a ticket-prefixed title and run `gh pr create --base main --head "$branch" --title "$title" --body-file "$body_file"`. Use a draft for incomplete work where supported.
+4. For a new PR, set a ticket-prefixed title and run `gh pr create --base staging --head "$branch" --title "$title" --body-file "$body_file"`. Use a draft for incomplete work where supported. When I ask for a release, open a PR with `--base main --head staging`, to be merged with a merge commit.
 5. Verify with `gh pr view "$branch" --json url,state,author,baseRefName,headRefName,body`. Check the issue link, base, head and author. Return the PR and issue URLs, checks run and any unresolved concerns. Leave merging to me.
