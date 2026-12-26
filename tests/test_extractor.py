@@ -2,7 +2,7 @@
 from decimal import Decimal
 
 # imports
-from extractor import extract_prices
+from extractor import extract_prices, extract_price_evidence
 
 
 # test cases
@@ -82,3 +82,46 @@ def test_no_prices():
     <button>Add to basket</button>
     """
     assert extract_prices(url, html) == []
+
+
+def test_price_evidence_keeps_surrounding_text():
+    url = "https://example.com/products/arc-lamp"
+    html = """
+    <p>Free delivery over £50</p>
+    <h1>Arc Lamp</h1>
+    <p>£48</p>
+    """
+    expected_evidence = [
+        {"price": Decimal("50"), "currency": "GBP", "text": "Free delivery over £50"},
+        {"price": Decimal("48"), "currency": "GBP", "text": "£48"},
+    ]
+    assert extract_price_evidence(url, html) == expected_evidence
+
+
+def test_sale_prices_are_not_repeated():
+    url = "https://example.com"
+    html = "<p><s>£60</s> £48</p>"
+    expected_evidence = [
+        {"price": Decimal("60"), "currency": "GBP", "text": "£60"},
+        {"price": Decimal("48"), "currency": "GBP", "text": "£60 £48"},
+    ]
+    assert extract_price_evidence(url, html) == expected_evidence
+
+
+def test_price_is_not_joined_to_other_text():
+    url = "https://example.com"
+    html = "<p>£48<span>2 left</span></p>"
+    expected_evidence = [
+        {"price": Decimal("48"), "currency": "GBP", "text": "£48 2 left"},
+    ]
+    assert extract_price_evidence(url, html) == expected_evidence
+
+
+def test_same_price_twice_is_kept():
+    url = "https://example.com"
+    html = "<p>£48</p><p>£48</p>"
+    expected_evidence = [
+        {"price": Decimal("48"), "currency": "GBP", "text": "£48"},
+        {"price": Decimal("48"), "currency": "GBP", "text": "£48"},
+    ]
+    assert extract_price_evidence(url, html) == expected_evidence
